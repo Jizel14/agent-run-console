@@ -1,0 +1,9 @@
+{
+  "note": "EXAMPLE PRICES for fictional demo models. They are not any provider's real prices. Copy this file, enter your own, and point PRICES_FILE at the copy.",
+  "currency": "USD",
+  "unit": "micro-units (1/1,000,000 of the currency) per 1,000,000 tokens",
+  "models": {
+    "demo-large": { "input": 3000000, "output": 15000000 },
+    "demo-small": { "input": 250000, "output": 1250000 }
+  }
+}

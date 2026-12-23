@@ -1,0 +1,38 @@
+name: arconsole
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: arconsole
+      POSTGRES_DB: arconsole
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup-env.sh first}
+    ports:
+      - "127.0.0.1:18791:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arconsole -d arconsole"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://arconsole:${POSTGRES_PASSWORD:?run scripts/setup-env.sh first}@db:5432/arconsole
+      INGEST_TOKEN: ${INGEST_TOKEN:?run scripts/setup-env.sh first}
+      USER_TOKEN: ${USER_TOKEN:?run scripts/setup-env.sh first}
+      HOST: 0.0.0.0
+      PORT: "18790"
+    ports:
+      - "127.0.0.1:18790:18790"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  dbdata:
